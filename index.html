@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+    body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    text-align: center;
+    }
+
+    button {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    margin: 20px 0;
+    }
+
+    button:hover {
+    background-color: #45a049;
+    }
+
+    button.recording {
+    background-color: #f44336;
+    }
+
+    button.recording:hover {
+    background-color: #da190b;
+    }
+
+    #spokenText {
+    font-size: 18px;
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    min-height: 50px;
+    }
+
+    .status {
+    color: #666;
+    font-style: italic;
+    margin: 10px 0;
+    }
+
+        #chatContainer {
+    max-width: 600px;
+    margin: 20px auto;
+    text-align: left;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    height: 400px;
+    overflow-y: auto;
+    background-color: #f9f9f9;
+    }
+
+    .message {
+    margin: 10px 0;
+    padding: 10px 15px;
+    border-radius: 15px;
+    max-width: 80%;
+    word-wrap: break-word;
+    }
+
+    .user-message {
+    background-color: #e3f2fd;
+    margin-left: auto;
+    border-bottom-right-radius: 5px;
+    }
+
+    .computer-message {
+    background-color: #f5f5f5;
+    margin-right: auto;
+    border-bottom-left-radius: 5px;
+    }
+
+    </style>
+
+</head>
+<body>
+    <h1> Speech recognition Demo</h1>
+    <p class="status" id="status">Click the button and start speaking....</p>
+    <button id="recordButton" onclick="toggleRecording()">Start Recording</button>
+    <div id="chatContainer"></div>
+
+    <script>
+        const recordButton = document.getElementById('recordButton');
+        const statusElement = document.getElementById('status');
+        //const spokenTextElement = document.getElementById('spokenText');
+        const chatContainer = document.getElementById('chatContainer');
+        let recognition = null;
+        let isRecording = false;
+
+        if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+            recordButton.disabled = true;
+            statusElement.textContent = 'Speech recognition is not supported in this browser.';
+            //return;
+        } else {
+            function addMessage(text, isUser = true) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${isUser ? 'user-message' : 'computer-message'}`;
+                messageDiv.textContent = text;
+                chatContainer.appendChild(messageDiv);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+
+            function computerRespond(userMessage) {
+                const response = "you say this: " + userMessage;
+                addMessage(response, false);
+
+                // untuk ngomong
+                const utterance = new SpeechSynthesisUtterance(response);
+                window.speechSynthesis.speak(utterance);
+            }
+
+            recognition = new (window.speechRecognition || window.webkitSpeechRecognition)();
+            recognition.continuous = true;
+            recognition.interimResults = false;
+            recognition.lang ='en-US';
+
+
+            function toggleRecording() {
+                if (!recognition) return;
+
+                if (isRecording) {
+                    recognition.stop();
+                } else {
+                    recognition.start();
+                }
+            }
+
+            recognition.onstart = function() {
+                isRecording = true;
+                recordButton.textContent = 'Stop Recording';
+                recordButton.classList.add('recording');
+                statusElement.textContent = 'listening...';
+            };
+            recognition.onend = function() {
+                isRecording = false;
+                recordButton.textContent = 'Start Recording';
+                recordButton.classList.remove('recording');
+                statusElement.textContent = 'Click the button and start speaking...';
+            };
+            recognition.onresult = function(event) {
+                //console.log(event.results);
+                //spokenTextElement.textContent = event.results[0][0].transcript;
+                const finalTranscript = event.results[0][0].transcript;
+                addMessage(finalTranscript, true);
+                computerRespond(finalTranscript);
+            };
+            recognition.onerror = function(event){
+                console.log('Speech recognition error:', event.error);
+                statusElement.textContent = 'Error occurred: ' + event.error;
+                isRecording = false;
+                recordButton.textContent = 'Start Recording';
+                recordButton.classList.remove('recording');
+            };
+
+        }
+    </script>
+</body>
+</html>
