@@ -113,13 +113,49 @@
                 chatContainer.scrollTop = chatContainer.scrollHeight;
             }
 
-            function computerRespond(userMessage) {
-                const response = "you say this: " + userMessage;
-                addMessage(response, false);
 
-                // untuk ngomong
-                const utterance = new SpeechSynthesisUtterance(response);
-                window.speechSynthesis.speak(utterance);
+            async function getAIResponse(message) {
+                try {
+                    const response = await fetch('http://localhost:3000/chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ message: message })
+                    });
+
+                    const data = await response.json();
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    return data.response;
+                } catch (error) {
+                    console.log('Error:', error);
+                    return "Sorry, there was an error processing your request.";
+                }
+            }
+
+            function computerRespond(userMessage) {
+                // const response = "you say this: " + userMessage;
+                // addMessage(response, false);
+                
+                // // buat ngomong
+                // const utterance = new SpeechSynthesisUtterance(response);
+                // window.speechSynthesis.speak(utterance);
+                getAIResponse(userMessage).then(response => {
+                    addMessage(response, false);
+                    //respons ngomong
+                    const utterance = new SpeechSynthesisUtterance(response);
+                    window.speechSynthesis.speak(utterance);
+                }).catch(error => {
+                    console.log('Error:', error);
+                    const errorMessage = 'Sorry, there was an error processing your request.';
+                    addMessage(errorMessage, false);
+
+                    //speek the error message
+                    const utterance = new SpeechSynthesisUtterance(errorMessage);
+                    window.speechSynthesis.speak(utterance);
+                });
             }
 
             recognition = new (window.speechRecognition || window.webkitSpeechRecognition)();

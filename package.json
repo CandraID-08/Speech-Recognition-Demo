@@ -1,0 +1,27 @@
+{
+  "name": "sirri",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CandraID-08/Speech-Recognition-Demo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/CandraID-08/Speech-Recognition-Demo/issues"
+  },
+  "homepage": "https://github.com/CandraID-08/Speech-Recognition-Demo#readme",
+  "description": "",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^5.1.0",
+    "groq-sdk": "^0.32.0",
+    "openai": "^5.19.1"
+  }
+}
